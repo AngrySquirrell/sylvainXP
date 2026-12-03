@@ -1,0 +1,62 @@
+// Palette & tokens Windows XP Luna (Bleu)
+$xp-font-ui: 'Tahoma', 'Trebuchet MS', 'Segoe UI', sans-serif;
+$xp-font-mono: 'Lucida Console', 'Consolas', 'Courier New', monospace;
+
+// Fenêtres & bordures
+$xp-window-bg: #ece9d8;
+$xp-window-bg-light: #f5f4ea;
+$xp-window-border-outer: #0054e3;
+$xp-window-border-inner: #0831d9;
+$xp-window-border-inactive: #7a96df;
+
+// Barre de titre active
+$xp-titlebar-active-top: #3d95ff;
+$xp-titlebar-active-mid: #0054e3;
+$xp-titlebar-active-bot: #003cb3;
+
+// Barre de titre inactive
+$xp-titlebar-inactive-top: #9db9eb;
+$xp-titlebar-inactive-mid: #7a96df;
+$xp-titlebar-inactive-bot: #6584d3;
+
+// Boutons de contrôle fenêtre
+$xp-btn-close-top: #f28a6c;
+$xp-btn-close-mid: #e04724;
+$xp-btn-close-bot: #b9260a;
+
+$xp-btn-ctrl-top: #4d8bf5;
+$xp-btn-ctrl-mid: #1f5ee0;
+$xp-btn-ctrl-bot: #0d3db3;
+
+// Barre des tâches & Démarrer
+$xp-taskbar-top: #3168d5;
+$xp-taskbar-mid: #245edb;
+$xp-taskbar-bot: #1941a5;
+
+$xp-start-top: #50b848;
+$xp-start-mid: #3c9a38;
+$xp-start-bot: #277224;
+
+$xp-tray-top: #18a5f5;
+$xp-tray-mid: #0f8eeb;
+$xp-tray-bot: #1174c9;
+
+// Écran de connexion XP
+$xp-login-navy: #00309c;
+$xp-login-canvas-top: #5a7edc;
+$xp-login-canvas-bot: #4b6fd1;
+$xp-login-divider-gold: #f08a24;
+$xp-login-tile-hover: #2d55b8;
+
+// Boutons classiques XP
+$xp-btn-face-top: #ffffff;
+$xp-btn-face-bot: #e3dfd2;
+$xp-btn-border: #003c74;
+
+// Z-index layers
+$z-desktop: 1;
+$z-window-base: 10;
+$z-taskbar: 1000;
+$z-start-menu: 1100;
+$z-context-menu: 1200;
+$z-modal: 2000;

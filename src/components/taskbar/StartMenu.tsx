@@ -1,0 +1,115 @@
+import { useEffect, useRef } from 'react';
+import { APP_CONFIG } from '../../config/appConfig';
+import { DESKTOP_SHORTCUTS, useWindowManager } from '../../context/WindowManagerContext';
+import type { AppId } from '../../types/desktop';
+import { AppIcon, UserAvatarIcon } from '../icons/XpIcons';
+import styles from './StartMenu.module.scss';
+
+interface StartMenuProps {
+  onClose: () => void;
+  onLogout: () => void;
+}
+
+export function StartMenu({ onClose, onLogout }: StartMenuProps) {
+  const { openApp } = useWindowManager();
+  const menuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const handlePointerDown = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        onClose();
+      }
+    };
+    window.addEventListener('click', handlePointerDown);
+    return () => window.removeEventListener('click', handlePointerDown);
+  }, [onClose]);
+
+  const handleLaunch = (id: AppId) => {
+    openApp(id);
+    onClose();
+  };
+
+  return (
+    <div
+      ref={menuRef}
+      className={styles.startMenu}
+      onClick={(e) => e.stopPropagation()}
+      role="menu"
+      aria-label="Menu Démarrer"
+    >
+      <header className={styles.header}>
+        <div className={styles.avatarFrame}>
+          <UserAvatarIcon size={40} />
+        </div>
+        <div className={styles.userInfo}>
+          <span className={styles.userName}>{APP_CONFIG.userName}</span>
+          <span className={styles.userSubtitle}>{APP_CONFIG.userSubtitle}</span>
+        </div>
+      </header>
+
+      <div className={styles.columns}>
+        <div className={styles.leftColumn}>
+          <div className={styles.sectionCaption}>Applications</div>
+          {DESKTOP_SHORTCUTS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={styles.appRow}
+              onClick={() => handleLaunch(item.id)}
+            >
+              <AppIcon appId={item.id} size={24} />
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className={styles.rightColumn}>
+          <div className={styles.sectionCaption}>Raccourcis</div>
+          <button
+            type="button"
+            className={styles.placeRow}
+            onClick={() => handleLaunch('cv')}
+          >
+            Mon Curriculum Vitae
+          </button>
+          <button
+            type="button"
+            className={styles.placeRow}
+            onClick={() => handleLaunch('motivation')}
+          >
+            Lettre de motivation
+          </button>
+          <button
+            type="button"
+            className={styles.placeRow}
+            onClick={() => handleLaunch('ie')}
+          >
+            Internet Explorer
+          </button>
+          <div className={styles.divider} />
+          <button
+            type="button"
+            className={styles.placeRow}
+            onClick={() => handleLaunch('credits')}
+          >
+            Crédits & Licences
+          </button>
+        </div>
+      </div>
+
+      <footer className={styles.footer}>
+        <button
+          type="button"
+          className={styles.logoutBtn}
+          onClick={() => {
+            onClose();
+            onLogout();
+          }}
+        >
+          <span className={styles.logoutGlyph}>🔒</span>
+          <span>Fermer la session</span>
+        </button>
+      </footer>
+    </div>
+  );
+}

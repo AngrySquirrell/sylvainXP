@@ -1,0 +1,79 @@
+@use '../../styles/xp-tokens.scss' as xp;
+
+.notepad {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: xp.$xp-window-bg;
+}
+
+.menuBar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px;
+  border-bottom: 1px solid #aca899;
+  background-color: xp.$xp-window-bg;
+}
+
+.menuItem {
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-family: xp.$xp-font-ui;
+  font-size: 11px;
+  color: #111111;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #316ac5;
+    color: #ffffff;
+  }
+}
+
+.editor {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  padding: 12px 14px 20px;
+  border: none;
+  border-top: 1px solid #7f9db9;
+  border-bottom: 1px solid #7f9db9;
+  background-color: #ffffff;
+  color: #111111;
+  font-family: xp.$xp-font-mono;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: none;
+  outline: none;
+  user-select: text;
+
+  &.wrap {
+    white-space: pre-wrap;
+    overflow-x: hidden;
+  }
+
+  &.nowrap {
+    white-space: pre;
+    overflow-x: auto;
+  }
+}
+
+.errorBox {
+  flex: 1;
+  padding: 16px;
+  background-color: #ffffff;
+  color: #b9260a;
+  font-size: 12px;
+}
+
+.statusBar {
+  height: 22px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #444444;
+  background-color: xp.$xp-window-bg;
+}

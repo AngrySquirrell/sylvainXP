@@ -1,0 +1,130 @@
+@use '../../styles/xp-tokens.scss' as xp;
+
+.desktopRoot {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: #2664d1;
+}
+
+.blissWallpaper {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.blissSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.iconGrid {
+  position: relative;
+  z-index: xp.$z-desktop;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 12px 10px;
+  padding: 16px 14px 52px;
+  height: calc(100vh - 34px);
+  width: fit-content;
+}
+
+.desktopIcon {
+  width: 122px;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+  color: #ffffff;
+
+  &:hover {
+    background-color: rgba(49, 106, 197, 0.28);
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+
+  &.selected {
+    background-color: rgba(49, 106, 197, 0.55);
+    border: 1px dotted rgba(255, 255, 255, 0.85);
+
+    .iconLabel {
+      background-color: #316ac5;
+    }
+  }
+}
+
+.iconWrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.45));
+}
+
+.iconLabel {
+  max-width: 100%;
+  padding: 2px 5px;
+  border-radius: 2px;
+  font-family: xp.$xp-font-ui;
+  font-size: 11px;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: break-word;
+  text-shadow:
+    1px 1px 2px rgba(0, 0, 0, 0.95),
+    0 0 5px rgba(0, 0, 0, 0.85);
+}
+
+.windowsLayer {
+  position: absolute;
+  inset: 0 0 34px 0;
+  pointer-events: none;
+  z-index: xp.$z-window-base;
+
+  > * {
+    pointer-events: auto;
+  }
+}
+
+.contextMenu {
+  position: fixed;
+  z-index: xp.$z-context-menu;
+  min-width: 178px;
+  padding: 3px;
+  background-color: #ffffff;
+  border: 1px solid #8a8a8a;
+  box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+}
+
+.contextItem {
+  width: 100%;
+  padding: 5px 14px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font-family: xp.$xp-font-ui;
+  font-size: 12px;
+  color: #111111;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #316ac5;
+    color: #ffffff;
+  }
+}
+
+.contextDivider {
+  height: 1px;
+  margin: 3px 4px;
+  background-color: #dcdcdc;
+}

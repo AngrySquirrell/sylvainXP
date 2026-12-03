@@ -1,0 +1,16 @@
+============================================================
+  LETTRE DE MOTIVATION — SYLVAIN
+  (Fichier placeholder — contenu à personnaliser ultérieurement)
+============================================================
+
+Bonjour,
+
+Ce fichier `motivation.txt` est un emplacement réservé destiné à
+accueillir ma lettre de motivation complète.
+
+Vous pourrez bientôt y retrouver mon parcours, mes motivations
+et les projets qui me passionnent dans le développement web.
+
+Merci de votre visite sur mon portfolio Windows XP !
+
+— Sylvain

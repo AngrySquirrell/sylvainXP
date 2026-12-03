@@ -1,0 +1,126 @@
+@use '../../styles/xp-tokens.scss' as xp;
+
+.viewer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: xp.$xp-window-bg;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 8px;
+  border-bottom: 1px solid #aca899;
+  background: linear-gradient(180deg, #f7f6ef 0%, #e4e1d1 100%);
+}
+
+.toolbarLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.docBadge {
+  padding: 2px 6px;
+  border-radius: 2px;
+  background-color: #d92b2b;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.fileLabel {
+  font-size: 12px;
+  font-weight: 700;
+  color: #111111;
+}
+
+.toolbarControls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pageIndicator,
+.zoomIndicator {
+  min-width: 38px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: #222222;
+}
+
+.toolbarActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  a {
+    text-decoration: none;
+  }
+}
+
+.canvasViewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 18px;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background-color: #525659;
+  border-top: 1px solid #7f9db9;
+  border-bottom: 1px solid #7f9db9;
+}
+
+.pageSheet {
+  background-color: #ffffff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  line-height: 0;
+}
+
+.pdfCanvas {
+  display: block;
+}
+
+.overlayMsg {
+  position: absolute;
+  top: 16px;
+  padding: 6px 12px;
+  background-color: #ffffe1;
+  border: 1px solid #000000;
+  font-size: 11px;
+  color: #111111;
+}
+
+.errorCard {
+  margin: auto;
+  padding: 18px 22px;
+  background-color: xp.$xp-window-bg;
+  border: 1px solid #aca899;
+  text-align: center;
+  font-size: 12px;
+
+  p {
+    margin: 0 0 12px;
+  }
+
+  a {
+    text-decoration: none;
+  }
+}
+
+.statusBar {
+  height: 22px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #444444;
+}

@@ -1,0 +1,30 @@
+============================================================
+  CRÉDITS & LICENCES — SYLVAIN XP PORTFOLIO
+============================================================
+
+1. TECHNOLOGIES & BIBLIOTHÈQUES OPEN-SOURCE
+------------------------------------------------------------
+- React & React DOM (Licence MIT)
+  https://react.dev/
+- Vite (Licence MIT)
+  https://vite.dev/
+- TypeScript (Licence Apache-2.0)
+  https://www.typescriptlang.org/
+- Mantine UI — @mantine/core & @mantine/hooks (Licence MIT)
+  https://mantine.dev/
+- Sass / sass-embedded (Licence MIT)
+  https://sass-lang.com/
+- Vitest & Testing Library (Licence MIT)
+  https://vitest.dev/
+
+2. DESIGN & RESSOURCES VISUELLES
+------------------------------------------------------------
+- Interface inspirée du système Windows XP (thème Luna Bleu).
+- Icônes vectorielles SVG et fond d'écran dessinés sur mesure
+  pour ce portfolio sans dépendance CSS externe.
+- Aucune affiliation avec Microsoft Corporation. Windows XP est
+  une marque déposée de Microsoft Corporation.
+
+3. AUTEUR
+------------------------------------------------------------
+Portfolio réalisé par Sylvain.

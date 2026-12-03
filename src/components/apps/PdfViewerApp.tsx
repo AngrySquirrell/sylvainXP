@@ -1,0 +1,180 @@
+import { useEffect, useRef, useState } from 'react';
+import * as pdfjsLib from 'pdfjs-dist';
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import styles from './PdfViewerApp.module.scss';
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+
+interface PdfViewerAppProps {
+  filePath: string;
+  fileName: string;
+}
+
+export function PdfViewerApp({ filePath, fileName }: PdfViewerAppProps) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [numPages, setNumPages] = useState<number>(0);
+  const [pageNumber, setPageNumber] = useState<number>(1);
+  const [scale, setScale] = useState<number>(0.9);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+
+  useEffect(() => {
+    let cancelled = false;
+    let renderTask: { cancel: () => void } | null = null;
+
+    async function loadAndRender() {
+      setStatus('loading');
+      try {
+        const res = await fetch(filePath);
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const buffer = await res.arrayBuffer();
+        const loadingTask = pdfjsLib.getDocument({ data: buffer });
+        const pdf = await loadingTask.promise;
+        if (cancelled) return;
+
+        setNumPages(pdf.numPages);
+        const safePage = Math.min(Math.max(1, pageNumber), pdf.numPages);
+        const page = await pdf.getPage(safePage);
+        if (cancelled) return;
+
+        const viewport = page.getViewport({ scale });
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const context = canvas.getContext('2d');
+        if (!context) {
+          setStatus('ready');
+          return;
+        }
+
+        const ratio = window.devicePixelRatio || 1;
+        canvas.width = Math.floor(viewport.width * ratio);
+        canvas.height = Math.floor(viewport.height * ratio);
+        canvas.style.width = `${Math.floor(viewport.width)}px`;
+        canvas.style.height = `${Math.floor(viewport.height)}px`;
+
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+        const task = page.render({ canvasContext: context, viewport, canvas });
+        renderTask = task;
+        await task.promise;
+
+        if (!cancelled) {
+          setStatus('ready');
+        }
+      } catch {
+        if (!cancelled) {
+          setStatus('error');
+        }
+      }
+    }
+
+    void loadAndRender();
+
+    return () => {
+      cancelled = true;
+      renderTask?.cancel();
+    };
+  }, [filePath, pageNumber, reloadKey, scale]);
+
+  return (
+    <div className={styles.viewer}>
+      <div className={styles.toolbar}>
+        <div className={styles.toolbarLeft}>
+          <span className={styles.docBadge}>PDF</span>
+          <span className={styles.fileLabel}>{fileName}</span>
+        </div>
+
+        <div className={styles.toolbarControls}>
+          <button
+            type="button"
+            className="xp-classic-btn"
+            disabled={pageNumber <= 1}
+            onClick={() => setPageNumber((p) => Math.max(1, p - 1))}
+            aria-label="Page précédente"
+          >
+            ◀
+          </button>
+          <span className={styles.pageIndicator}>
+            {numPages > 0 ? `${pageNumber} / ${numPages}` : '—'}
+          </span>
+          <button
+            type="button"
+            className="xp-classic-btn"
+            disabled={pageNumber >= numPages}
+            onClick={() => setPageNumber((p) => Math.min(numPages, p + 1))}
+            aria-label="Page suivante"
+          >
+            ▶
+          </button>
+
+          <button
+            type="button"
+            className="xp-classic-btn"
+            onClick={() => setScale((s) => Math.max(0.5, Number((s - 0.15).toFixed(2))))}
+            aria-label="Zoom arrière"
+          >
+            −
+          </button>
+          <span className={styles.zoomIndicator}>{Math.round(scale * 100)}%</span>
+          <button
+            type="button"
+            className="xp-classic-btn"
+            onClick={() => setScale((s) => Math.min(2, Number((s + 0.15).toFixed(2))))}
+            aria-label="Zoom avant"
+          >
+            +
+          </button>
+        </div>
+
+        <div className={styles.toolbarActions}>
+          <button
+            type="button"
+            className="xp-classic-btn"
+            onClick={() => setReloadKey((k) => k + 1)}
+          >
+            Actualiser
+          </button>
+          <a
+            href={filePath}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="xp-classic-btn"
+          >
+            Ouvrir
+          </a>
+          <a
+            href={filePath}
+            download={fileName}
+            className="xp-classic-btn"
+          >
+            Télécharger
+          </a>
+        </div>
+      </div>
+
+      <div className={styles.canvasViewport}>
+        {status === 'loading' && (
+          <div className={styles.overlayMsg}>Chargement du document PDF...</div>
+        )}
+        {status === 'error' ? (
+          <div className={styles.errorCard}>
+            <p>Impossible d'afficher l'aperçu PDF dans cette fenêtre.</p>
+            <a href={filePath} target="_blank" rel="noopener noreferrer" className="xp-classic-btn">
+              Ouvrir {fileName} dans un nouvel onglet
+            </a>
+          </div>
+        ) : (
+          <div className={styles.pageSheet}>
+            <canvas ref={canvasRef} className={styles.pdfCanvas} />
+          </div>
+        )}
+      </div>
+
+      <div className={styles.statusBar}>
+        <span>Document PDF : {fileName} (placeholder vide prêt à être remplacé)</span>
+        <span>{status === 'ready' ? 'Prêt' : status === 'loading' ? 'Chargement...' : 'Erreur'}</span>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,67 @@
+@use '../../styles/xp-tokens.scss' as xp;
+
+.container {
+  height: 100%;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background-color: xp.$xp-window-bg;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background-color: #ffffff;
+  border: 1px solid #aca899;
+}
+
+.title {
+  margin: 0;
+  font-size: 15px;
+  color: #0b2c6b;
+}
+
+.subtitle {
+  font-size: 11px;
+  color: #555555;
+}
+
+.panel {
+  flex: 1;
+  padding: 14px;
+  background-color: #f7f6ef;
+  border: 1px solid #aca899;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.description {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #222222;
+}
+
+.statusBox {
+  padding: 8px 10px;
+  background-color: #ffffff;
+  border: 1px solid #d4d0c8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+}
+
+.statusLabel {
+  color: #555555;
+}
+
+.statusValue {
+  font-weight: 700;
+  color: #1941a5;
+}
