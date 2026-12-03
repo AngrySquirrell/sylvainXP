@@ -1,16 +1,17 @@
 ============================================================
-  LETTRE DE MOTIVATION — SYLVAIN
+  LETTRE DE MOTIVATION — CANDIDATURE DÉVELOPPEUR
   (Fichier placeholder — contenu à personnaliser ultérieurement)
 ============================================================
 
-Bonjour,
+Bonjour Sylvain,
 
 Ce fichier `motivation.txt` est un emplacement réservé destiné à
-accueillir ma lettre de motivation complète.
+accueillir ma lettre de motivation complète pour rejoindre et
+accompagner les projets autour de ta chaîne YouTube.
 
-Vous pourrez bientôt y retrouver mon parcours, mes motivations
-et les projets qui me passionnent dans le développement web.
+Tu pourras bientôt y retrouver mon parcours, ma motivation
+et les projets techniques qui me passionnent.
 
-Merci de votre visite sur mon portfolio Windows XP !
+Merci pour ta visite sur ce portfolio Windows XP !
 
-— Sylvain
+— Développeur

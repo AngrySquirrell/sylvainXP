@@ -3,25 +3,43 @@ import { APP_CONFIG } from '../../config/appConfig';
 import { InternetExplorerIcon } from '../icons/XpIcons';
 import styles from './InternetExplorerApp.module.scss';
 
+const BLOCKED_FRAME_HOSTS = [
+  'youtube.com',
+  'youtu.be',
+  'google.',
+  'github.com',
+  'linkedin.com',
+  'x.com',
+  'twitter.com',
+  'facebook.com',
+  'instagram.com',
+];
+
 function normalizeUrlInput(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return APP_CONFIG.internetExplorer.homeUrl;
   if (trimmed.startsWith('xp://')) return trimmed;
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  return `https://${trimmed}`;
+  if (/^[^\s]+\.[^\s]{2,}$/i.test(trimmed)) return `https://${trimmed}`;
+  return `https://www.google.com/search?q=${encodeURIComponent(trimmed)}`;
 }
 
-function isBlockedInIframe(url: string): boolean {
+function getBlockedHostReason(url: string): 'google' | 'youtube' | 'other' | null {
   try {
     const parsed = new URL(url);
     const host = parsed.hostname.toLowerCase();
-    // YouTube bloque les pages de chaîne/accueil via X-Frame-Options (hors /embed/)
     if ((host.includes('youtube.com') || host.includes('youtu.be')) && !parsed.pathname.startsWith('/embed/')) {
-      return true;
+      return 'youtube';
     }
-    return false;
+    if (host.includes('google.')) {
+      return 'google';
+    }
+    if (BLOCKED_FRAME_HOSTS.some((blocked) => host.includes(blocked))) {
+      return 'other';
+    }
+    return null;
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -30,6 +48,7 @@ export function InternetExplorerApp() {
   const [history, setHistory] = useState<string[]>([homeUrl]);
   const [historyIndex, setHistoryIndex] = useState<number>(0);
   const [addressInput, setAddressInput] = useState<string>(homeUrl);
+  const [googleQuery, setGoogleQuery] = useState<string>('');
   const [reloadNonce, setReloadNonce] = useState<number>(0);
   const [favoritesOpen, setFavoritesOpen] = useState<boolean>(false);
 
@@ -65,8 +84,17 @@ export function InternetExplorerApp() {
     navigateTo(addressInput);
   };
 
+  const handleGoogleSearch = (e: FormEvent) => {
+    e.preventDefault();
+    const query = googleQuery.trim();
+    const target = query
+      ? `https://www.google.com/search?q=${encodeURIComponent(query)}`
+      : 'https://www.google.com';
+    window.open(target, '_blank', 'noopener,noreferrer');
+  };
+
   const isHome = currentUrl === homeUrl;
-  const iframeBlocked = !isHome && isBlockedInIframe(currentUrl);
+  const blockedReason = !isHome ? getBlockedHostReason(currentUrl) : null;
 
   return (
     <div className={styles.ieRoot} onClick={() => favoritesOpen && setFavoritesOpen(false)}>
@@ -114,7 +142,8 @@ export function InternetExplorerApp() {
           disabled={!canGoBack}
           onClick={handleGoBack}
         >
-          ◀ Précédente
+          <img src="/icons/ie-back.png" alt="" width={16} height={16} />
+          <span>Précédente</span>
         </button>
         <button
           type="button"
@@ -122,21 +151,24 @@ export function InternetExplorerApp() {
           disabled={!canGoForward}
           onClick={handleGoForward}
         >
-          Suivante ▶
+          <img src="/icons/ie-forward.png" alt="" width={16} height={16} />
+          <span>Suivante</span>
         </button>
         <button
           type="button"
           className="xp-classic-btn"
           onClick={() => setReloadNonce((n) => n + 1)}
         >
-          ↻ Actualiser
+          <img src="/icons/ie-refresh.png" alt="" width={16} height={16} />
+          <span>Actualiser</span>
         </button>
         <button
           type="button"
           className="xp-classic-btn"
           onClick={() => navigateTo(homeUrl)}
         >
-          🏠 Démarrage
+          <img src="/icons/ie-home.png" alt="" width={16} height={16} />
+          <span>Démarrage</span>
         </button>
       </div>
 
@@ -183,16 +215,32 @@ export function InternetExplorerApp() {
               <div>
                 <h2 className={styles.homeTitle}>Microsoft Internet Explorer — Accueil</h2>
                 <p className={styles.homeSubtitle}>
-                  Portail de navigation du portfolio de {APP_CONFIG.userName}
+                  Portail de navigation — Candidature {APP_CONFIG.userName}
                 </p>
               </div>
             </header>
 
             <div className={styles.homeGrid}>
               <section className={styles.homeCard}>
+                <h3>Recherche rapide Google</h3>
+                <form className={styles.googleForm} onSubmit={handleGoogleSearch}>
+                  <input
+                    type="text"
+                    className={styles.googleInput}
+                    placeholder="Rechercher sur Google (ouvre un nouvel onglet)..."
+                    value={googleQuery}
+                    onChange={(e) => setGoogleQuery(e.currentTarget.value)}
+                  />
+                  <button type="submit" className="xp-classic-btn">
+                    Rechercher ↗
+                  </button>
+                </form>
+              </section>
+
+              <section className={styles.homeCard}>
                 <h3>Favoris enregistrés</h3>
                 <p className={styles.cardIntro}>
-                  Accédez rapidement à la chaîne YouTube de {APP_CONFIG.userName} ou explorez les liens ci-dessous :
+                  Accédez rapidement à la chaîne YouTube de Sylvain ou explorez les liens ci-dessous :
                 </p>
                 <div className={styles.favCards}>
                   {APP_CONFIG.internetExplorer.favorites.map((fav) => (
@@ -210,7 +258,7 @@ export function InternetExplorerApp() {
                             rel="noopener noreferrer"
                             className="xp-classic-btn"
                           >
-                            Ouvrir sur YouTube ↗
+                            Ouvrir dans un onglet ↗
                           </a>
                         ) : (
                           <button
@@ -226,31 +274,40 @@ export function InternetExplorerApp() {
                   ))}
                 </div>
               </section>
-
-              <section className={styles.homeCard}>
-                <h3>Navigation libre</h3>
-                <p className={styles.cardIntro}>
-                  Saisissez une adresse dans la barre ci-dessus pour l'afficher dans le navigateur XP.
-                </p>
-                <p className={styles.cardNote}>
-                  Note technique : certains sites (comme YouTube) interdisent leur intégration dans un cadre
-                  externe pour des raisons de sécurité ; le bouton d'ouverture externe prend alors le relais.
-                </p>
-              </section>
             </div>
           </div>
-        ) : iframeBlocked ? (
+        ) : blockedReason ? (
           <div className={styles.blockedPage}>
             <div className={styles.blockedCard}>
               <div className={styles.blockedHeader}>
                 <span className={styles.infoBadge}>i</span>
-                <h3>Ouverture externe requise par ce site</h3>
+                <h3>
+                  {blockedReason === 'google'
+                    ? 'Google bloque l’affichage en cadre intégré (iframe)'
+                    : 'Ouverture externe requise par ce site'}
+                </h3>
               </div>
               <p>
-                Pour des raisons de sécurité (<code>X-Frame-Options</code>), le site demandé ne permet pas
-                son affichage intégré à l'intérieur d'un cadre :
+                Pour des raisons de sécurité (<code>X-Frame-Options</code> / CSP), ce site refuse
+                d’être affiché à l’intérieur d’une fenêtre intégrée :
               </p>
               <div className={styles.blockedUrl}>{currentUrl}</div>
+
+              {blockedReason === 'google' && (
+                <form className={styles.googleForm} onSubmit={handleGoogleSearch} style={{ marginBottom: 14 }}>
+                  <input
+                    type="text"
+                    className={styles.googleInput}
+                    placeholder="Lancer directement une recherche Google..."
+                    value={googleQuery}
+                    onChange={(e) => setGoogleQuery(e.currentTarget.value)}
+                  />
+                  <button type="submit" className="xp-classic-btn">
+                    Rechercher sur Google ↗
+                  </button>
+                </form>
+              )}
+
               <div className={styles.blockedActions}>
                 <a
                   href={currentUrl}
@@ -297,7 +354,10 @@ export function InternetExplorerApp() {
       {/* Barre d'état IE */}
       <footer className={styles.statusBar}>
         <span>{isHome ? 'Terminé' : `Page : ${currentUrl}`}</span>
-        <span>🌐 Zone Internet</span>
+        <span className={styles.zoneStatus}>
+          <img src="/icons/earth.png" alt="" width={14} height={14} />
+          <span>Zone Internet</span>
+        </span>
       </footer>
     </div>
   );

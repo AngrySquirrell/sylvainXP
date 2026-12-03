@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { APP_CONFIG } from '../config/appConfig';
 import type {
   AppId,
   DesktopShortcut,
@@ -16,11 +17,23 @@ import type {
 } from '../types/desktop';
 
 export const DESKTOP_SHORTCUTS: DesktopShortcut[] = [
-  { id: 'motivation', label: 'motivation.txt' },
-  { id: 'cv', label: 'curriculum_vitae.pdf' },
-  { id: 'ie', label: 'Internet Explorer' },
-  { id: 'keep-pushing', label: 'keep-pushing.exe' },
-  { id: 'credits', label: 'Credits.txt' },
+  { id: 'motivation', label: 'motivation.txt', kind: 'app' },
+  { id: 'cv', label: 'curriculum_vitae.pdf', kind: 'app' },
+  { id: 'ie', label: 'Internet Explorer', kind: 'app' },
+  { id: 'keep-pushing', label: 'keep-pushing.exe', kind: 'app' },
+  { id: 'credits', label: 'Credits.txt', kind: 'app' },
+  {
+    id: 'github',
+    label: 'GitHub',
+    kind: 'external',
+    externalUrl: APP_CONFIG.links.githubUrl,
+  },
+  {
+    id: 'linkedin',
+    label: 'LinkedIn',
+    kind: 'external',
+    externalUrl: APP_CONFIG.links.linkedinUrl,
+  },
 ];
 
 const DEFAULT_WINDOWS: Record<AppId, Omit<WindowState, 'isOpen' | 'isMinimized' | 'isMaximized' | 'zIndex'>> = {
@@ -33,14 +46,14 @@ const DEFAULT_WINDOWS: Record<AppId, Omit<WindowState, 'isOpen' | 'isMinimized' 
   cv: {
     id: 'cv',
     title: 'curriculum_vitae.pdf — Visionneuse PDF',
-    position: { x: 205, y: 74 },
-    size: { width: 640, height: 470 },
+    position: { x: 205, y: 64 },
+    size: { width: 650, height: 500 },
   },
   ie: {
     id: 'ie',
     title: 'Microsoft Internet Explorer',
     position: { x: 185, y: 28 },
-    size: { width: 720, height: 500 },
+    size: { width: 740, height: 510 },
   },
   'keep-pushing': {
     id: 'keep-pushing',

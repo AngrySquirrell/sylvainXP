@@ -29,6 +29,9 @@ export function StartMenu({ onClose, onLogout }: StartMenuProps) {
     onClose();
   };
 
+  const appShortcuts = DESKTOP_SHORTCUTS.filter((item) => item.kind === 'app');
+  const externalShortcuts = DESKTOP_SHORTCUTS.filter((item) => item.kind === 'external');
+
   return (
     <div
       ref={menuRef}
@@ -50,12 +53,12 @@ export function StartMenu({ onClose, onLogout }: StartMenuProps) {
       <div className={styles.columns}>
         <div className={styles.leftColumn}>
           <div className={styles.sectionCaption}>Applications</div>
-          {DESKTOP_SHORTCUTS.map((item) => (
+          {appShortcuts.map((item) => (
             <button
               key={item.id}
               type="button"
               className={styles.appRow}
-              onClick={() => handleLaunch(item.id)}
+              onClick={() => handleLaunch(item.id as AppId)}
             >
               <AppIcon appId={item.id} size={24} />
               <span>{item.label}</span>
@@ -86,6 +89,23 @@ export function StartMenu({ onClose, onLogout }: StartMenuProps) {
           >
             Internet Explorer
           </button>
+
+          <div className={styles.divider} />
+          <div className={styles.sectionCaption}>Profils</div>
+          {externalShortcuts.map((item) => (
+            <a
+              key={item.id}
+              href={item.externalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.placeRow}
+              style={{ textDecoration: 'none', display: 'block' }}
+              onClick={onClose}
+            >
+              {item.label} ↗
+            </a>
+          ))}
+
           <div className={styles.divider} />
           <button
             type="button"

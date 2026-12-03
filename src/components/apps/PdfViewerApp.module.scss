@@ -88,6 +88,21 @@
   display: block;
 }
 
+.nativeViewport {
+  flex: 1;
+  min-height: 0;
+  background-color: #525659;
+  border-top: 1px solid #7f9db9;
+  border-bottom: 1px solid #7f9db9;
+}
+
+.nativeFrame {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
 .overlayMsg {
   position: absolute;
   top: 16px;

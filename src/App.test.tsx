@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { App } from './App';
 
-describe('Sylvain WinXP Portfolio SPA', () => {
+describe('Développeur WinXP Portfolio SPA', () => {
   beforeEach(() => {
     sessionStorage.clear();
     vi.stubGlobal(
@@ -11,15 +11,16 @@ describe('Sylvain WinXP Portfolio SPA', () => {
         Promise.resolve({
           ok: true,
           text: () => Promise.resolve('Contenu de test'),
+          arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)),
         } as Response),
       ),
     );
   });
 
-  it('protects desktop behind login screen and unlocks via secret question', async () => {
+  it('protects desktop behind login screen, unlocks via secret question, and supports taskbar close + IE Google fallback', async () => {
     render(<App />);
 
-    expect(screen.getAllByText('Sylvain').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Développeur').length).toBeGreaterThanOrEqual(1);
     const forgotBtn = screen.getByRole('button', { name: /Mot de passe oublié/i });
     fireEvent.click(forgotBtn);
 
@@ -40,20 +41,39 @@ describe('Sylvain WinXP Portfolio SPA', () => {
     expect(screen.getByText('Internet Explorer')).toBeInTheDocument();
     expect(screen.getByText('keep-pushing.exe')).toBeInTheDocument();
     expect(screen.getByText('Credits.txt')).toBeInTheDocument();
+    expect(screen.getByText('GitHub')).toBeInTheDocument();
+    expect(screen.getByText('LinkedIn')).toBeInTheDocument();
 
-    // Ouvre keep-pushing.exe via double-clic
+    // Vérifie les icônes du system tray (Wi-Fi, Volume, etc.)
+    expect(screen.getByRole('button', { name: 'Réseau sans fil' })).toBeInTheDocument();
+
+    // Ouvre keep-pushing.exe via double-clic puis ferme depuis la barre des tâches
     fireEvent.doubleClick(screen.getByText('keep-pushing.exe'));
     expect(
       screen.getByText("Cet exécutable est prêt pour accueillir un futur easter egg."),
     ).toBeInTheDocument();
 
-    // Ouvre Internet Explorer et vérifie le favori YouTube
+    const taskbarCloseBtns = screen.getAllByRole('button', { name: 'Fermer keep-pushing.exe' });
+    expect(taskbarCloseBtns.length).toBeGreaterThanOrEqual(1);
+    fireEvent.click(taskbarCloseBtns[taskbarCloseBtns.length - 1]);
+    expect(
+      screen.queryByText("Cet exécutable est prêt pour accueillir un futur easter egg."),
+    ).not.toBeInTheDocument();
+
+    // Ouvre Internet Explorer et vérifie le favori YouTube + navigation Google
     fireEvent.doubleClick(screen.getByText('Internet Explorer'));
     expect(
       screen.getByText(/Microsoft Internet Explorer — Accueil/i),
     ).toBeInTheDocument();
     expect(
       screen.getByText('https://www.youtube.com/channel/UCB9gfNOymNLIm5J8lf4MhtA'),
+    ).toBeInTheDocument();
+
+    const addressInput = screen.getByLabelText("Barre d'adresse Internet Explorer");
+    fireEvent.change(addressInput, { target: { value: 'https://google.com' } });
+    fireEvent.submit(addressInput.closest('form')!);
+    expect(
+      screen.getByText(/Google bloque l’affichage en cadre intégré/i),
     ).toBeInTheDocument();
   });
 });

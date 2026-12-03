@@ -1,5 +1,5 @@
 ============================================================
-  CRÉDITS & LICENCES — SYLVAIN XP PORTFOLIO
+  CRÉDITS & LICENCES — PORTFOLIO WINDOWS XP
 ============================================================
 
 1. TECHNOLOGIES & BIBLIOTHÈQUES OPEN-SOURCE
@@ -12,6 +12,8 @@
   https://www.typescriptlang.org/
 - Mantine UI — @mantine/core & @mantine/hooks (Licence MIT)
   https://mantine.dev/
+- PDF.js — pdfjs-dist (Licence Apache-2.0)
+  https://mozilla.github.io/pdf.js/
 - Sass / sass-embedded (Licence MIT)
   https://sass-lang.com/
 - Vitest & Testing Library (Licence MIT)
@@ -19,12 +21,15 @@
 
 2. DESIGN & RESSOURCES VISUELLES
 ------------------------------------------------------------
-- Interface inspirée du système Windows XP (thème Luna Bleu).
-- Icônes vectorielles SVG et fond d'écran dessinés sur mesure
-  pour ce portfolio sans dépendance CSS externe.
+- Fond d'écran "Bliss" et icônes Windows XP inspirés de
+  l'environnement classique Windows XP (Luna Bleu).
+- Ressources icônes issues des collections communautaires :
+  * ShizukuIchi/winXP (Licence MIT)
+  * Rendellan/Windows-XP-Cinnamon-Icons (GPL / thème icônes)
 - Aucune affiliation avec Microsoft Corporation. Windows XP est
   une marque déposée de Microsoft Corporation.
 
 3. AUTEUR
 ------------------------------------------------------------
-Portfolio réalisé par Sylvain.
+Portfolio réalisé dans le cadre d'une candidature Développeur
+pour la chaîne YouTube de Sylvain.

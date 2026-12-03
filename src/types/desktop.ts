@@ -5,6 +5,8 @@ export type AppId =
   | 'keep-pushing'
   | 'credits';
 
+export type ShortcutId = AppId | 'github' | 'linkedin';
+
 export interface WindowPosition {
   x: number;
   y: number;
@@ -27,7 +29,8 @@ export interface WindowState {
 }
 
 export interface DesktopShortcut {
-  id: AppId;
+  id: ShortcutId;
   label: string;
-  subtitle?: string;
+  kind: 'app' | 'external';
+  externalUrl?: string;
 }

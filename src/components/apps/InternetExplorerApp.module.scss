@@ -204,6 +204,25 @@
   gap: 16px;
 }
 
+.googleForm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.googleInput {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 2px 8px;
+  border: 1px solid #7f9db9;
+  background-color: #ffffff;
+  font-family: xp.$xp-font-ui;
+  font-size: 12px;
+  color: #111111;
+  user-select: text;
+}
+
 .homeCard {
   padding: 14px 16px;
   background-color: #faf9f5;
@@ -375,4 +394,10 @@
   background-color: xp.$xp-window-bg;
   font-size: 11px;
   color: #444444;
+}
+
+.zoneStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }

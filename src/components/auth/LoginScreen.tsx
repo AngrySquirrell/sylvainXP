@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type SubmitEvent } from 'react';
 import { PasswordInput } from '@mantine/core';
 import { APP_CONFIG } from '../../config/appConfig';
 import { verifyPassword } from '../../utils/auth';
@@ -17,7 +17,7 @@ export function LoginScreen({ onLoginSuccess }: LoginScreenProps) {
   const [forgotOpen, setForgotOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
     setErrorMsg(null);
     setIsChecking(true);
@@ -45,7 +45,7 @@ export function LoginScreen({ onLoginSuccess }: LoginScreenProps) {
               <div className={styles.brandTitles}>
                 <span className={styles.brandPrefix}>Portfolio</span>
                 <div className={styles.brandMain}>
-                  <span>Sylvain</span>
+                  <span>Développeur</span>
                   <span className={styles.xpSuperscript}>XP</span>
                 </div>
               </div>
@@ -129,7 +129,7 @@ export function LoginScreen({ onLoginSuccess }: LoginScreenProps) {
           <span className={styles.sessionTag}>Session protégée — Portfolio SPA</span>
         </div>
         <div className={styles.footerRight}>
-          <span>Bienvenue sur le portfolio de {APP_CONFIG.userName}</span>
+          <span>Candidature Développeur — Chaîne YouTube de Sylvain</span>
         </div>
       </footer>
 

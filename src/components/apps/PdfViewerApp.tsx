@@ -17,27 +17,41 @@ export function PdfViewerApp({ filePath, fileName }: PdfViewerAppProps) {
   const [pageNumber, setPageNumber] = useState<number>(1);
   const [scale, setScale] = useState<number>(0.9);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [errorDetail, setErrorDetail] = useState<string>('');
+  const [nativeMode, setNativeMode] = useState<boolean>(false);
 
   useEffect(() => {
+    if (nativeMode) return;
+
     let cancelled = false;
-    let renderTask: { cancel: () => void } | null = null;
+    let loadingTask: pdfjsLib.PDFDocumentLoadingTask | null = null;
+    let renderTask: pdfjsLib.RenderTask | null = null;
 
     async function loadAndRender() {
       setStatus('loading');
+      setErrorDetail('');
       try {
-        const res = await fetch(filePath);
+        const res = await fetch(`${filePath}?t=${reloadKey}`);
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}`);
         }
         const buffer = await res.arrayBuffer();
-        const loadingTask = pdfjsLib.getDocument({ data: buffer });
-        const pdf = await loadingTask.promise;
         if (cancelled) return;
+
+        loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer) });
+        const pdf = await loadingTask.promise;
+        if (cancelled) {
+          await loadingTask.destroy();
+          return;
+        }
 
         setNumPages(pdf.numPages);
         const safePage = Math.min(Math.max(1, pageNumber), pdf.numPages);
         const page = await pdf.getPage(safePage);
-        if (cancelled) return;
+        if (cancelled) {
+          await loadingTask.destroy();
+          return;
+        }
 
         const viewport = page.getViewport({ scale });
         const canvas = canvasRef.current;
@@ -55,17 +69,18 @@ export function PdfViewerApp({ filePath, fileName }: PdfViewerAppProps) {
         canvas.style.height = `${Math.floor(viewport.height)}px`;
 
         context.setTransform(ratio, 0, 0, ratio, 0, 0);
-        const task = page.render({ canvasContext: context, viewport, canvas });
-        renderTask = task;
-        await task.promise;
+        renderTask = page.render({ canvasContext: context, viewport, canvas });
+        await renderTask.promise;
 
         if (!cancelled) {
           setStatus('ready');
         }
-      } catch {
-        if (!cancelled) {
-          setStatus('error');
-        }
+      } catch (err) {
+        if (cancelled) return;
+        const name = err instanceof Error ? err.name : '';
+        if (name === 'RenderingCancelledException') return;
+        setErrorDetail(err instanceof Error ? err.message : 'Erreur inconnue');
+        setStatus('error');
       }
     }
 
@@ -74,8 +89,9 @@ export function PdfViewerApp({ filePath, fileName }: PdfViewerAppProps) {
     return () => {
       cancelled = true;
       renderTask?.cancel();
+      void loadingTask?.destroy();
     };
-  }, [filePath, pageNumber, reloadKey, scale]);
+  }, [filePath, nativeMode, pageNumber, reloadKey, scale]);
 
   return (
     <div className={styles.viewer}>
@@ -85,49 +101,58 @@ export function PdfViewerApp({ filePath, fileName }: PdfViewerAppProps) {
           <span className={styles.fileLabel}>{fileName}</span>
         </div>
 
-        <div className={styles.toolbarControls}>
-          <button
-            type="button"
-            className="xp-classic-btn"
-            disabled={pageNumber <= 1}
-            onClick={() => setPageNumber((p) => Math.max(1, p - 1))}
-            aria-label="Page précédente"
-          >
-            ◀
-          </button>
-          <span className={styles.pageIndicator}>
-            {numPages > 0 ? `${pageNumber} / ${numPages}` : '—'}
-          </span>
-          <button
-            type="button"
-            className="xp-classic-btn"
-            disabled={pageNumber >= numPages}
-            onClick={() => setPageNumber((p) => Math.min(numPages, p + 1))}
-            aria-label="Page suivante"
-          >
-            ▶
-          </button>
+        {!nativeMode && (
+          <div className={styles.toolbarControls}>
+            <button
+              type="button"
+              className="xp-classic-btn"
+              disabled={pageNumber <= 1}
+              onClick={() => setPageNumber((p) => Math.max(1, p - 1))}
+              aria-label="Page précédente"
+            >
+              ◀
+            </button>
+            <span className={styles.pageIndicator}>
+              {numPages > 0 ? `${pageNumber} / ${numPages}` : '—'}
+            </span>
+            <button
+              type="button"
+              className="xp-classic-btn"
+              disabled={pageNumber >= numPages}
+              onClick={() => setPageNumber((p) => Math.min(numPages, p + 1))}
+              aria-label="Page suivante"
+            >
+              ▶
+            </button>
 
-          <button
-            type="button"
-            className="xp-classic-btn"
-            onClick={() => setScale((s) => Math.max(0.5, Number((s - 0.15).toFixed(2))))}
-            aria-label="Zoom arrière"
-          >
-            −
-          </button>
-          <span className={styles.zoomIndicator}>{Math.round(scale * 100)}%</span>
-          <button
-            type="button"
-            className="xp-classic-btn"
-            onClick={() => setScale((s) => Math.min(2, Number((s + 0.15).toFixed(2))))}
-            aria-label="Zoom avant"
-          >
-            +
-          </button>
-        </div>
+            <button
+              type="button"
+              className="xp-classic-btn"
+              onClick={() => setScale((s) => Math.max(0.5, Number((s - 0.15).toFixed(2))))}
+              aria-label="Zoom arrière"
+            >
+              −
+            </button>
+            <span className={styles.zoomIndicator}>{Math.round(scale * 100)}%</span>
+            <button
+              type="button"
+              className="xp-classic-btn"
+              onClick={() => setScale((s) => Math.min(2, Number((s + 0.15).toFixed(2))))}
+              aria-label="Zoom avant"
+            >
+              +
+            </button>
+          </div>
+        )}
 
         <div className={styles.toolbarActions}>
+          <button
+            type="button"
+            className="xp-classic-btn"
+            onClick={() => setNativeMode((m) => !m)}
+          >
+            {nativeMode ? 'Vue Canvas' : 'Vue Native'}
+          </button>
           <button
             type="button"
             className="xp-classic-btn"
@@ -153,27 +178,40 @@ export function PdfViewerApp({ filePath, fileName }: PdfViewerAppProps) {
         </div>
       </div>
 
-      <div className={styles.canvasViewport}>
-        {status === 'loading' && (
-          <div className={styles.overlayMsg}>Chargement du document PDF...</div>
-        )}
-        {status === 'error' ? (
-          <div className={styles.errorCard}>
-            <p>Impossible d'afficher l'aperçu PDF dans cette fenêtre.</p>
-            <a href={filePath} target="_blank" rel="noopener noreferrer" className="xp-classic-btn">
-              Ouvrir {fileName} dans un nouvel onglet
-            </a>
-          </div>
-        ) : (
-          <div className={styles.pageSheet}>
+      {nativeMode ? (
+        <div className={styles.nativeViewport}>
+          <iframe src={filePath} title={fileName} className={styles.nativeFrame} />
+        </div>
+      ) : (
+        <div className={styles.canvasViewport}>
+          {status === 'loading' && (
+            <div className={styles.overlayMsg}>Chargement du document PDF...</div>
+          )}
+          {status === 'error' && (
+            <div className={styles.errorCard}>
+              <p>Impossible d'afficher l'aperçu PDF dans cette fenêtre ({errorDetail || 'erreur'}).</p>
+              <a href={filePath} target="_blank" rel="noopener noreferrer" className="xp-classic-btn">
+                Ouvrir {fileName} dans un nouvel onglet
+              </a>
+            </div>
+          )}
+          <div className={styles.pageSheet} style={{ display: status === 'error' ? 'none' : 'block' }}>
             <canvas ref={canvasRef} className={styles.pdfCanvas} />
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       <div className={styles.statusBar}>
-        <span>Document PDF : {fileName} (placeholder vide prêt à être remplacé)</span>
-        <span>{status === 'ready' ? 'Prêt' : status === 'loading' ? 'Chargement...' : 'Erreur'}</span>
+        <span>Document PDF : {fileName}</span>
+        <span>
+          {nativeMode
+            ? 'Mode navigateur'
+            : status === 'ready'
+              ? `Prêt (${numPages} page${numPages > 1 ? 's' : ''})`
+              : status === 'loading'
+                ? 'Chargement...'
+                : 'Erreur'}
+        </span>
       </div>
     </div>
   );
