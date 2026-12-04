@@ -3,13 +3,18 @@ import { useWindowManager } from '../../context/WindowManagerContext';
 import type { WindowState } from '../../types/desktop';
 import { AppIcon, WindowsFlagIcon } from '../icons/XpIcons';
 import { StartMenu } from './StartMenu';
+import { TrayCalendar } from './TrayCalendar';
+import { VolumeControl } from './VolumeControl';
+import { playSound, useSoundSettings } from '../../audio/soundManager';
 import styles from './Taskbar.module.scss';
 
 interface TaskbarProps {
   onLogout: () => void;
+  onShutdown: () => void;
 }
 
 type TrayId = 'wifi' | 'sound' | 'security' | 'usb';
+type TrayPanelId = TrayId | 'calendar';
 
 interface TrayItem {
   id: TrayId;
@@ -35,17 +40,18 @@ function formatFullDate(date: Date): string {
   });
 }
 
-export function Taskbar({ onLogout }: TaskbarProps) {
+export function Taskbar({ onLogout, onShutdown }: TaskbarProps) {
   const { windows, activeWindowId, toggleMinimizeFromTaskbar, closeWindow } = useWindowManager();
   const [startOpen, setStartOpen] = useState(false);
-  const [openTray, setOpenTray] = useState<TrayId | null>(null);
-  const [isMuted, setIsMuted] = useState(false);
+  const [openTray, setOpenTray] = useState<TrayPanelId | null>(null);
+  const { volume, muted } = useSoundSettings();
+  const isMuted = muted || volume <= 0;
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
     const timer = window.setInterval(() => {
       setNow(new Date());
-    }, 15_000);
+    }, 1_000);
     return () => window.clearInterval(timer);
   }, []);
 
@@ -68,10 +74,8 @@ export function Taskbar({ onLogout }: TaskbarProps) {
       id: 'sound',
       iconSrc: '/icons/tray-sound.png',
       label: 'Volume',
-      title: isMuted ? 'Volume : Muet' : 'Volume principal : 75 %',
-      lines: [
-        isMuted ? 'Son coupé (cliquez pour réactiver)' : 'Audio Realtek AC97 actif',
-      ],
+      title: isMuted ? 'Volume : Muet' : `Volume : ${Math.round(volume * 100)} %`,
+      lines: ['Cliquez pour régler le volume'],
     },
     {
       id: 'security',
@@ -90,7 +94,19 @@ export function Taskbar({ onLogout }: TaskbarProps) {
   ];
 
   const openWindows = (Object.values(windows) as WindowState[]).filter((w) => w.isOpen);
-  const activeTrayItem = trayItems.find((item) => item.id === openTray) ?? null;
+  const activeTrayItem =
+    openTray !== 'sound' ? (trayItems.find((item) => item.id === openTray) ?? null) : null;
+
+  const toggleTrayPanel = (id: TrayPanelId) => {
+    setStartOpen(false);
+    setOpenTray((prev) => {
+      const next = prev === id ? null : id;
+      if (next && next !== 'sound' && next !== 'calendar') {
+        playSound('balloon');
+      }
+      return next;
+    });
+  };
 
   return (
     <>
@@ -98,6 +114,7 @@ export function Taskbar({ onLogout }: TaskbarProps) {
         <StartMenu
           onClose={() => setStartOpen(false)}
           onLogout={onLogout}
+          onShutdown={onShutdown}
         />
       )}
 
@@ -116,17 +133,11 @@ export function Taskbar({ onLogout }: TaskbarProps) {
               {line}
             </div>
           ))}
-          {activeTrayItem.id === 'sound' && (
-            <button
-              type="button"
-              className="xp-classic-btn"
-              onClick={() => setIsMuted((m) => !m)}
-            >
-              {isMuted ? 'Réactiver le son' : 'Couper le son'}
-            </button>
-          )}
         </div>
       )}
+
+      {openTray === 'sound' && <VolumeControl />}
+      {openTray === 'calendar' && <TrayCalendar now={now} />}
 
       <footer className={styles.taskbar} aria-label="Barre des tâches">
         <button
@@ -187,8 +198,7 @@ export function Taskbar({ onLogout }: TaskbarProps) {
                 className={`${styles.trayIconBtn} ${openTray === item.id ? styles.trayIconActive : ''}`}
                 onClick={(e) => {
                   e.stopPropagation();
-                  setStartOpen(false);
-                  setOpenTray((prev) => (prev === item.id ? null : item.id));
+                  toggleTrayPanel(item.id);
                 }}
                 title={`${item.title} — ${item.lines[0]}`}
                 aria-label={item.label}
@@ -203,9 +213,18 @@ export function Taskbar({ onLogout }: TaskbarProps) {
               </button>
             ))}
           </div>
-          <span className={styles.clock} title={formatFullDate(now)}>
+          <button
+            type="button"
+            className={`${styles.clock} ${openTray === 'calendar' ? styles.trayIconActive : ''}`}
+            title={formatFullDate(now)}
+            aria-label="Horloge — afficher le calendrier"
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleTrayPanel('calendar');
+            }}
+          >
             {formatClock(now)}
-          </span>
+          </button>
         </div>
       </footer>
     </>

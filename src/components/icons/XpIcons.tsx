@@ -108,6 +108,37 @@ export function LinkedInShortcutIcon({ size = 32, style, className }: IconProps)
   );
 }
 
+/** Bouton d'alimentation XP (carré rouge-orangé avec le symbole marche/arrêt). */
+export function PowerIcon({ size = 28, style, className }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 32 32"
+      style={style}
+      className={className}
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="xpPowerGrad" x1="0" y1="0" x2="0" y2="32" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#F5A97F" />
+          <stop offset="45%" stopColor="#E2582A" />
+          <stop offset="100%" stopColor="#B32D07" />
+        </linearGradient>
+      </defs>
+      <rect x="1" y="1" width="30" height="30" rx="5" fill="url(#xpPowerGrad)" stroke="#FFFFFF" strokeWidth="1.6" />
+      <path
+        d="M11 10.2A8 8 0 1 0 21 10.2"
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+      />
+      <line x1="16" y1="6.5" x2="16" y2="15.5" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 function ShortcutArrowBadge({ size }: { size: number }) {
   const badgeSize = Math.max(10, Math.round(size * 0.38));
   return (
@@ -124,13 +155,19 @@ function ShortcutArrowBadge({ size }: { size: number }) {
   );
 }
 
-export function UserAvatarIcon({ size = 48, style, className }: IconProps) {
-  const [src, setSrc] = useState(APP_CONFIG.userAvatarUrl);
+export function UserAvatarIcon({
+  size = 48,
+  style,
+  className,
+  src: srcProp = APP_CONFIG.userAvatarUrl,
+  userName = APP_CONFIG.userName,
+}: IconProps & { src?: string; userName?: string }) {
+  const [src, setSrc] = useState(srcProp);
 
   return (
     <img
       src={src}
-      alt={`Avatar ${APP_CONFIG.userName}`}
+      alt={`Avatar ${userName}`}
       width={size}
       height={size}
       onError={() => {

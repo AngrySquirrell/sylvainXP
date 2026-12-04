@@ -1,9 +1,10 @@
-import { useState, type MouseEvent } from 'react';
+import { useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 import {
   DESKTOP_SHORTCUTS,
   useWindowManager,
 } from '../../context/WindowManagerContext';
 import type { AppId, DesktopShortcut, ShortcutId } from '../../types/desktop';
+import { useDesktopIconPositions } from '../../hooks/useDesktopIconPositions';
 import { AppIcon } from '../icons/XpIcons';
 import { NotepadApp } from '../apps/NotepadApp';
 import { PdfViewerApp } from '../apps/PdfViewerApp';
@@ -15,12 +16,70 @@ import styles from './Desktop.module.scss';
 
 interface DesktopProps {
   onLogout: () => void;
+  onShutdown: () => void;
 }
 
-export function Desktop({ onLogout }: DesktopProps) {
+const SHORTCUT_IDS = DESKTOP_SHORTCUTS.map((item) => item.id);
+/** Distance minimale (px) avant de considérer qu'on déplace une icône. */
+const DRAG_THRESHOLD = 4;
+
+export function Desktop({ onLogout, onShutdown }: DesktopProps) {
   const { windows, openApp, minimizeWindow } = useWindowManager();
   const [selectedId, setSelectedId] = useState<ShortcutId | null>(null);
+  const [draggingId, setDraggingId] = useState<ShortcutId | null>(null);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
+  const { positions, moveIcon, commitPositions, resetPositions } =
+    useDesktopIconPositions(SHORTCUT_IDS);
+  const dragRef = useRef<{
+    id: ShortcutId;
+    pointerId: number;
+    startX: number;
+    startY: number;
+    origX: number;
+    origY: number;
+    moved: boolean;
+  } | null>(null);
+
+  const handleIconPointerDown = (e: PointerEvent<HTMLButtonElement>, id: ShortcutId) => {
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    setSelectedId(id);
+    setContextMenu(null);
+    dragRef.current = {
+      id,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      origX: positions[id].x,
+      origY: positions[id].y,
+      moved: false,
+    };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+
+  const handleIconPointerMove = (e: PointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+    if (!drag.moved) {
+      if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+      drag.moved = true;
+      setDraggingId(drag.id);
+    }
+    moveIcon(drag.id, { x: drag.origX + dx, y: drag.origY + dy });
+  };
+
+  const handleIconPointerUp = (e: PointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    if (drag.moved) {
+      commitPositions();
+    }
+    dragRef.current = null;
+    setDraggingId(null);
+    e.currentTarget.releasePointerCapture?.(e.pointerId);
+  };
 
   const handleDesktopClick = () => {
     setSelectedId(null);
@@ -65,16 +124,25 @@ export function Desktop({ onLogout }: DesktopProps) {
     >
       <div className={styles.blissWallpaper} aria-hidden="true" />
 
-      {/* Grille des icônes du bureau */}
-      <div className={styles.iconGrid} role="list" aria-label="Icônes du bureau">
+      {/* Icônes du bureau (déplaçables, positions sauvegardées) */}
+      <div className={styles.iconLayer} role="list" aria-label="Icônes du bureau">
         {DESKTOP_SHORTCUTS.map((item) => {
           const isSelected = selectedId === item.id;
+          const isDragging = draggingId === item.id;
+          const pos = positions[item.id];
           return (
             <button
               key={item.id}
               type="button"
               role="listitem"
-              className={`${styles.desktopIcon} ${isSelected ? styles.selected : ''}`}
+              className={`${styles.desktopIcon} ${isSelected ? styles.selected : ''} ${
+                isDragging ? styles.dragging : ''
+              }`}
+              style={{ left: `${pos.x}px`, top: `${pos.y}px` }}
+              onPointerDown={(e) => handleIconPointerDown(e, item.id)}
+              onPointerMove={handleIconPointerMove}
+              onPointerUp={handleIconPointerUp}
+              onPointerCancel={handleIconPointerUp}
               onClick={(e) => {
                 e.stopPropagation();
                 setSelectedId(item.id);
@@ -148,6 +216,16 @@ export function Desktop({ onLogout }: DesktopProps) {
           >
             Afficher le Bureau
           </button>
+          <button
+            type="button"
+            className={styles.contextItem}
+            onClick={() => {
+              resetPositions();
+              setContextMenu(null);
+            }}
+          >
+            Réorganiser les icônes
+          </button>
           <div className={styles.contextDivider} />
           <button
             type="button"
@@ -172,7 +250,7 @@ export function Desktop({ onLogout }: DesktopProps) {
         </div>
       )}
 
-      <Taskbar onLogout={onLogout} />
+      <Taskbar onLogout={onLogout} onShutdown={onShutdown} />
     </div>
   );
 }

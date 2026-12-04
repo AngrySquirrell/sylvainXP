@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { APP_CONFIG } from '../../config/appConfig';
+import { playSound } from '../../audio/soundManager';
 import { InternetExplorerIcon } from '../icons/XpIcons';
 import styles from './InternetExplorerApp.module.scss';
 
@@ -58,6 +59,7 @@ export function InternetExplorerApp() {
 
   const navigateTo = (targetUrl: string) => {
     const normalized = normalizeUrlInput(targetUrl);
+    playSound('navigate');
     const nextHistory = [...history.slice(0, historyIndex + 1), normalized];
     setHistory(nextHistory);
     setHistoryIndex(nextHistory.length - 1);

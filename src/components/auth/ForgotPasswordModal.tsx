@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Modal, TextInput } from '@mantine/core';
 import { APP_CONFIG } from '../../config/appConfig';
 import { verifySecurityAnswer } from '../../utils/auth';
+import { playSound } from '../../audio/soundManager';
 import styles from './ForgotPasswordModal.module.scss';
 
 interface ForgotPasswordModalProps {
@@ -27,6 +28,7 @@ export function ForgotPasswordModal({
       onUnlock();
       return;
     }
+    playSound('exclamation');
     setError('Réponse incorrecte. Indice : architecture et motorisation constructeur allemande.');
   };
 

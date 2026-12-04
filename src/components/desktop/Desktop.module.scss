@@ -1,7 +1,17 @@
 @use '../../styles/xp-tokens.scss' as xp;
 
+@keyframes desktopFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .desktopRoot {
   position: relative;
+  animation: desktopFadeIn 0.6s ease-out;
   width: 100vw;
   height: 100vh;
   overflow: hidden;
@@ -16,21 +26,17 @@
   background: url('/images/bliss.jpg') center center / cover no-repeat;
 }
 
-.iconGrid {
-  position: relative;
+.iconLayer {
+  position: absolute;
+  inset: 0 0 34px 0;
   z-index: xp.$z-desktop;
-  display: flex;
-  flex-direction: column;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  gap: 10px 8px;
-  padding: 16px 14px 52px;
-  height: calc(100vh - 34px);
-  width: fit-content;
 }
 
 .desktopIcon {
+  position: absolute;
   width: 122px;
+  touch-action: none;
+  user-select: none;
   padding: 6px 4px;
   display: flex;
   flex-direction: column;
@@ -45,6 +51,12 @@
   &:hover {
     background-color: rgba(49, 106, 197, 0.28);
     border-color: rgba(255, 255, 255, 0.35);
+  }
+
+  &.dragging {
+    z-index: 2;
+    opacity: 0.8;
+    cursor: grabbing;
   }
 
   &.selected {

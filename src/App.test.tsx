@@ -5,6 +5,7 @@ import { App } from './App';
 describe('Développeur WinXP Portfolio SPA', () => {
   beforeEach(() => {
     sessionStorage.clear();
+    localStorage.clear();
     vi.stubGlobal(
       'fetch',
       vi.fn(() =>
@@ -20,7 +21,20 @@ describe('Développeur WinXP Portfolio SPA', () => {
   it('protects desktop behind login screen, unlocks via secret question, and supports taskbar close + IE Google fallback', async () => {
     render(<App />);
 
-    expect(screen.getAllByText('Développeur').length).toBeGreaterThanOrEqual(1);
+    // Compte invité : aucun mot de passe ne fonctionne
+    fireEvent.click(screen.getByText('Invité'));
+    fireEvent.change(screen.getByPlaceholderText('Mot de passe...'), {
+      target: { value: '1000tiplat' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Valider le mot de passe' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Mot de passe incorrect/i);
+    expect(screen.queryByRole('button', { name: /Mot de passe oublié/i })).not.toBeInTheDocument();
+
+    // Bouton d'arrêt présent à la place du badge
+    expect(screen.getByRole('button', { name: "Arrêter l'ordinateur" })).toBeInTheDocument();
+
+    // Retour au compte principal
+    fireEvent.click(screen.getByText('Sylvain Lyve'));
     const forgotBtn = screen.getByRole('button', { name: /Mot de passe oublié/i });
     fireEvent.click(forgotBtn);
 
@@ -32,9 +46,22 @@ describe('Développeur WinXP Portfolio SPA', () => {
     fireEvent.change(answerInput, { target: { value: 'v8 biturbo a 90 audi' } });
     fireEvent.click(screen.getByRole('button', { name: 'Déverrouiller' }));
 
-    await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Menu Démarrer' })).toBeInTheDocument();
-    });
+    // Animation « bienvenue » puis bureau
+    expect(await screen.findByText('bienvenue')).toBeInTheDocument();
+    await waitFor(
+      () => {
+        expect(screen.getByRole('button', { name: 'Menu Démarrer' })).toBeInTheDocument();
+      },
+      { timeout: 5000 },
+    );
+
+    // Calendrier et volume dans la zone de notification
+    fireEvent.click(screen.getByRole('button', { name: /afficher le calendrier/i }));
+    expect(screen.getByRole('dialog', { name: 'Calendrier' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Volume' }));
+    const slider = screen.getByRole('slider', { name: 'Volume principal' });
+    fireEvent.change(slider, { target: { value: '30' } });
+    expect(JSON.parse(localStorage.getItem('sylvain_winxp_sound_settings')!).volume).toBeCloseTo(0.3);
 
     expect(screen.getByText('motivation.txt')).toBeInTheDocument();
     expect(screen.getByText('curriculum_vitae.pdf')).toBeInTheDocument();
@@ -75,5 +102,5 @@ describe('Développeur WinXP Portfolio SPA', () => {
     expect(
       screen.getByText(/Google bloque l’affichage en cadre intégré/i),
     ).toBeInTheDocument();
-  });
+  }, 15_000);
 });

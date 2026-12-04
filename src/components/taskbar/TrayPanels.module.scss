@@ -1,0 +1,162 @@
+@use '../../styles/xp-tokens.scss' as xp;
+
+.panel {
+  position: fixed;
+  bottom: 40px;
+  z-index: xp.$z-start-menu;
+  background-color: xp.$xp-window-bg;
+  border: 1px solid #0831d9;
+  border-radius: 6px 6px 2px 2px;
+  box-shadow: 2px 4px 14px rgba(0, 0, 0, 0.4);
+  color: #111111;
+  font-family: xp.$xp-font-ui;
+  font-size: 11px;
+  overflow: hidden;
+}
+
+.panelTitle {
+  padding: 5px 9px;
+  background: linear-gradient(
+    180deg,
+    xp.$xp-titlebar-active-top 0%,
+    xp.$xp-titlebar-active-mid 45%,
+    xp.$xp-titlebar-active-bot 100%
+  );
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.5);
+}
+
+// ---- Calendrier ----
+.calendarPanel {
+  right: 6px;
+  width: 248px;
+}
+
+.calendarBody {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.calendarHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+
+  :global(.xp-classic-btn) {
+    min-width: 26px;
+    padding: 2px 6px;
+  }
+}
+
+.monthLabel {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.calendarGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1px;
+  padding: 4px;
+  background-color: #ffffff;
+  border: 1px solid #7f9db9;
+}
+
+.weekday {
+  padding: 3px 0;
+  text-align: center;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: #316ac5;
+}
+
+.dayCell {
+  padding: 3px 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid transparent;
+}
+
+.dayOutside {
+  color: #a0a0a0;
+}
+
+.dayToday {
+  background-color: #316ac5;
+  color: #ffffff;
+  font-weight: 700;
+  border-color: #ff7e29;
+}
+
+.calendarFooter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.bigTime {
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #0b3d91;
+}
+
+.linkBtn {
+  margin-top: 2px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #0033cc;
+  font-family: xp.$xp-font-ui;
+  font-size: 11px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+// ---- Volume ----
+.volumePanel {
+  right: 60px;
+  width: 84px;
+  border-radius: 3px;
+}
+
+.volumeBody {
+  padding: 8px 6px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.volumeLabel {
+  font-weight: 700;
+}
+
+.volumeSlider {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 22px;
+  height: 110px;
+  margin: 0;
+  accent-color: #2f6bf0;
+  cursor: pointer;
+}
+
+.volumeValue {
+  font-variant-numeric: tabular-nums;
+  color: #333333;
+}
+
+.muteLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}

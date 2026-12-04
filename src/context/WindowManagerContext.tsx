@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { APP_CONFIG } from '../config/appConfig';
+import { playSound } from '../audio/soundManager';
 import type {
   AppId,
   DesktopShortcut,
@@ -153,6 +154,7 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const minimizeWindow = useCallback((id: AppId) => {
+    playSound('minimize');
     setWindows((prev) => {
       const updated = {
         ...prev,
@@ -177,6 +179,7 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (target.isMinimized || activeWindowId !== id) {
+        if (target.isMinimized) playSound('restore');
         focusWindow(id);
       } else {
         minimizeWindow(id);

@@ -2,15 +2,16 @@ import { useEffect, useRef } from 'react';
 import { APP_CONFIG } from '../../config/appConfig';
 import { DESKTOP_SHORTCUTS, useWindowManager } from '../../context/WindowManagerContext';
 import type { AppId } from '../../types/desktop';
-import { AppIcon, UserAvatarIcon } from '../icons/XpIcons';
+import { AppIcon, PowerIcon, UserAvatarIcon } from '../icons/XpIcons';
 import styles from './StartMenu.module.scss';
 
 interface StartMenuProps {
   onClose: () => void;
   onLogout: () => void;
+  onShutdown: () => void;
 }
 
-export function StartMenu({ onClose, onLogout }: StartMenuProps) {
+export function StartMenu({ onClose, onLogout, onShutdown }: StartMenuProps) {
   const { openApp } = useWindowManager();
   const menuRef = useRef<HTMLDivElement | null>(null);
 
@@ -128,6 +129,17 @@ export function StartMenu({ onClose, onLogout }: StartMenuProps) {
         >
           <span className={styles.logoutGlyph}>🔒</span>
           <span>Fermer la session</span>
+        </button>
+        <button
+          type="button"
+          className={`${styles.logoutBtn} ${styles.shutdownBtn}`}
+          onClick={() => {
+            onClose();
+            onShutdown();
+          }}
+        >
+          <PowerIcon size={18} />
+          <span>Arrêter l&apos;ordinateur</span>
         </button>
       </footer>
     </div>

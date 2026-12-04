@@ -7,6 +7,12 @@ export interface AppConfig {
   userSubtitle: string;
   userAvatarUrl: string;
   siteTitle: string;
+  /** Compte invité affiché sur l'écran de connexion : aucun mot de passe ne fonctionne. */
+  guest: {
+    userName: string;
+    userSubtitle: string;
+    avatarUrl: string;
+  };
   auth: {
     /** Mot de passe en clair (pratique en dev/config locale, prioritaire si non vide). */
     password: string;
@@ -34,12 +40,17 @@ export interface AppConfig {
 }
 
 export const APP_CONFIG: AppConfig = {
-  userName: "Développeur",
-  userSubtitle: "Candidature — Sylvain Lyve",
+  userName: "Sylvain Lyve",
+  userSubtitle: "",
   userAvatarUrl: "/images/avatar.jpg",
   siteTitle: "Portfolio XP — Développeur",
+  guest: {
+    userName: "Invité",
+    userSubtitle: "Compte invité",
+    avatarUrl: "/icons/user-avatar.png",
+  },
   auth: {
-    password: import.meta.env.VITE_APP_PASSWORD ?? "gumpert",
+    password: import.meta.env.VITE_APP_PASSWORD ?? "1000tiplat",
     passwordSha256: import.meta.env.VITE_APP_PASSWORD_SHA256,
     securityQuestion: "Quel moteur équipe la Gumpert Apollo ?",
     securityAnswer: "V8 biturbo à 90° Audi",
