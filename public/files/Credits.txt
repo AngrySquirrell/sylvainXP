@@ -14,6 +14,12 @@
   https://mantine.dev/
 - PDF.js — pdfjs-dist (Licence Apache-2.0)
   https://mozilla.github.io/pdf.js/
+- three.js (Licence MIT)
+  https://threejs.org/
+- React Three Fiber — @react-three/fiber (Licence MIT)
+  https://r3f.docs.pmnd.rs/
+- Drei — @react-three/drei (Licence MIT)
+  https://github.com/pmndrs/drei
 - Sass / sass-embedded (Licence MIT)
   https://sass-lang.com/
 - Vitest & Testing Library (Licence MIT)
