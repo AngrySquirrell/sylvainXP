@@ -59,8 +59,8 @@ const DEFAULT_WINDOWS: Record<AppId, Omit<WindowState, 'isOpen' | 'isMinimized' 
   'keep-pushing': {
     id: 'keep-pushing',
     title: 'keep-pushing.exe',
-    position: { x: 265, y: 140 },
-    size: { width: 440, height: 290 },
+    position: { x: 220, y: 50 },
+    size: { width: 720, height: 520 },
   },
   credits: {
     id: 'credits',

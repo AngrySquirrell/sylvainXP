@@ -2,18 +2,18 @@
 
 .container {
   height: 100%;
-  padding: 16px;
+  padding: 10px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 8px;
   background-color: xp.$xp-window-bg;
 }
 
 .banner {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px;
+  gap: 10px;
+  padding: 6px 10px;
   background-color: #ffffff;
   border: 1px solid #aca899;
 }
@@ -29,39 +29,79 @@
   color: #555555;
 }
 
-.panel {
+.viewport {
+  position: relative;
   flex: 1;
-  padding: 14px;
-  background-color: #f7f6ef;
-  border: 1px solid #aca899;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 12px;
+  min-height: 0;
+  border: 1px solid #7f9db9;
+  background-color: #dfe7f3;
+  overflow: hidden;
+
+  canvas {
+    display: block;
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
 }
 
-.description {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.5;
-  color: #222222;
-}
-
-.statusBox {
-  padding: 8px 10px;
-  background-color: #ffffff;
-  border: 1px solid #d4d0c8;
+.viewerMessage {
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  font-size: 12px;
+  color: #333333;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 16px;
   font-size: 11px;
 }
 
-.statusLabel {
-  color: #555555;
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
 }
 
-.statusValue {
+.hint {
+  margin-left: auto;
+  color: #666666;
+}
+
+.tabs {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+
+.tab {
+  padding: 4px 12px;
+  border: 1px solid #919b9c;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(180deg, #ffffff 0%, #ecebe5 100%);
+  font-family: xp.$xp-font-ui;
+  font-size: 11px;
+  color: #111111;
+  cursor: pointer;
+
+  &:hover {
+    border-top: 2px solid #ffc83c;
+  }
+}
+
+.tabActive {
+  border-top: 2px solid #ff9a1e;
+  background: #fcfcfe;
   font-weight: 700;
-  color: #1941a5;
 }

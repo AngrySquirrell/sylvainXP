@@ -77,14 +77,14 @@ describe('Développeur WinXP Portfolio SPA', () => {
     // Ouvre keep-pushing.exe via double-clic puis ferme depuis la barre des tâches
     fireEvent.doubleClick(screen.getByText('keep-pushing.exe'));
     expect(
-      screen.getByText("Cet exécutable est prêt pour accueillir un futur easter egg."),
+      screen.getByText(/impossible d'afficher la 1000tipla/i),
     ).toBeInTheDocument();
 
     const taskbarCloseBtns = screen.getAllByRole('button', { name: 'Fermer keep-pushing.exe' });
     expect(taskbarCloseBtns.length).toBeGreaterThanOrEqual(1);
     fireEvent.click(taskbarCloseBtns[taskbarCloseBtns.length - 1]);
     expect(
-      screen.queryByText("Cet exécutable est prêt pour accueillir un futur easter egg."),
+      screen.queryByText(/impossible d'afficher la 1000tipla/i),
     ).not.toBeInTheDocument();
 
     // Ouvre Internet Explorer et vérifie le favori YouTube + navigation Google
